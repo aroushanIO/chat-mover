@@ -170,7 +170,7 @@ async function claudeTab() {
     state.ownClaudeTab = false;
     return usable.id;
   }
-  const tab = await chrome.tabs.create({ url: 'https://claude.ai/new', active: false });
+  const tab = await chrome.tabs.create({ url: 'https://claude.ai/recents', active: false });
   state.claudeTabId = tab.id;
   state.ownClaudeTab = true;
   await waitForLoad(tab.id);
@@ -557,6 +557,24 @@ async function aiAvailability() {
   }
 }
 
+// What your Claude chats say you care about: on-device AI over your titles,
+// or the words your titles keep coming back to. Nothing leaves the computer.
+async function learnFromClaude() {
+  const titles = state.list.map((c) => c.name).filter((n) => n && n !== 'Untitled chat');
+  if (!titles.length) return { text: '', how: null };
+  if ((await aiAvailability()) === 'available') {
+    try {
+      const s = await LanguageModel.create({ ...AI_LANG });
+      const out = core.parseInterests(await s.prompt(core.TOPICS_PROMPT(titles)));
+      s.destroy();
+      if (out) return { text: out, how: 'ai' };
+    } catch {
+      /* fall back to counting */
+    }
+  }
+  return { text: core.interestsFromTitles(titles), how: 'count' };
+}
+
 async function judgeChats(convs, interests) {
   const key = 'imp:' + core.hashText(interests || '');
   const store = (await chrome.storage.local.get(key))[key] || {};
@@ -671,6 +689,7 @@ async function runReplication(target, ids, opts) {
   let leftOut = 0;
   let filterHow = null;
   let targetSays = '';
+  let claudeSays = '';
   let leftConvs = [];
   let preTab = null;
   let done = 0;
@@ -683,7 +702,14 @@ async function runReplication(target, ids, opts) {
     problems.push(...failed.map((n) => `${n}: couldn't read it from Claude`));
     allTokens = allConvs.reduce((n, c) => n + core.fullTokens(c), 0);
     let convs = allConvs;
-    // Ask the destination AI what it already knows matters to you (once a week per app).
+    // What your Claude chats say you care about (always, locally).
+    if (opts.filter && allConvs.length) {
+      status('Learning what matters to you from your Claude chats…');
+      const learned = await learnFromClaude();
+      claudeSays = learned.text;
+      if (claudeSays) opts = { ...opts, interests: [opts.interests, claudeSays].filter(Boolean).join(', ') };
+    }
+    // Optionally also ask the destination AI (only useful if you already use it).
     if (opts.filter && opts.askTarget && opts.agent && allConvs.length) {
       const ck = 'targetInterests:' + target;
       const cached = (await chrome.storage.local.get(ck))[ck];
@@ -732,6 +758,7 @@ async function runReplication(target, ids, opts) {
       const chatsKept = items.filter((it) => it.kind === 'chat').length;
       const lines = [];
       if (allTokens) lines.push(`You have ${chatsKept + leftOut} chats · about ${Math.round(allTokens).toLocaleString('en-US')} tokens.`);
+      if (claudeSays) lines.push(`Your Claude chats are mostly about: ${claudeSays}.`);
       if (targetSays) lines.push(`${t.label} says you care about: ${targetSays}.`);
       if (filterHow) lines.push(`Recommended: ${chatsKept} (${filterHow === 'ai' ? 'picked by on-device AI' : 'quick check'}).`);
       lines.push(`Move ${items.length} to ${t.label}? About ${core.tokenLine(before, after)}.`);
@@ -897,7 +924,7 @@ async function agentMove(target) {
   const { prefs = {}, interests = '' } = await chrome.storage.local.get(['prefs', 'interests']);
   await runReplication(target, ids, {
     ...AGENT, withMemory: !memorySent, agent: true, filter: prefs.filterImportant !== false,
-    askTarget: prefs.askTarget !== false, interests,
+    askTarget: prefs.askTarget === true, interests,
   });
 }
 

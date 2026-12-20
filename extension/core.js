@@ -618,3 +618,31 @@ export function randomWires(rand = Math.random) {
   w.push(['other', 'neon']);
   return w;
 }
+
+// ---------- What your Claude chats say you care about ----------
+// Counts the words your chat titles keep coming back to. No model, no sending.
+const GENERIC = new Set(('help question questions how what why when where which who can could would should ' +
+  'chat chats untitled new using use make making create creating build building best good get getting ' +
+  'need want ideas idea list guide tips step steps quick simple about into from with your you this that ' +
+  'and the for are was were will have has had not but all any one two some more most less very just ' +
+  'write writing explain explanation summary summarize review check fix update vs versus between ' +
+  'claude chatgpt ai assistant request draft version part notes note plan planning analysis').split(' '));
+
+export function interestsFromTitles(titles, top = 8) {
+  const counts = new Map();
+  for (const t of titles) {
+    const seen = new Set();
+    for (const raw of String(t || '').toLowerCase().split(/[^a-z0-9+#]+/)) {
+      if (raw.length < 3 || GENERIC.has(raw) || STOP.has(raw) || /^\d+$/.test(raw)) continue;
+      const w = raw.length > 4 ? raw.replace(/(ies)$/, 'y').replace(/(es|s)$/, '') : raw;
+      if (seen.has(w)) continue; // count each title once
+      seen.add(w);
+      counts.set(w, (counts.get(w) || 0) + 1);
+    }
+  }
+  return [...counts].filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).slice(0, top).map(([w]) => w).join(', ');
+}
+
+export const TOPICS_PROMPT = (titles) =>
+  'These are the titles of my past AI chats. List the 6 to 8 topics that matter most to me, ' +
+  'as one line of short comma-separated words, nothing else.\n\n' + titles.slice(0, 200).map((t) => '- ' + t).join('\n');

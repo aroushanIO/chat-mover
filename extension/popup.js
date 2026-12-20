@@ -150,7 +150,7 @@ function showInterests(interests) {
 async function initPrefs() {
   const { interests = '', onboarded, prefs = {} } = await chrome.storage.local.get(['interests', 'onboarded', 'prefs']);
   $('filter').checked = prefs.filterImportant !== false;
-  $('askTarget').checked = prefs.askTarget !== false;
+  $('askTarget').checked = prefs.askTarget === true;
   $('askTarget').closest('label').hidden = !$('filter').checked;
   showInterests(interests);
   if (!onboarded) showOnboard(interests);
