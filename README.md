@@ -9,7 +9,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/aroushanIO/chat-mover/raw/main/docs/chat-mover-extension.zip"><b>⬇ Get the Chrome extension</b></a>
+  <b>Chrome Web Store: coming soon</b>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/aroushanIO/chat-mover/raw/main/docs/chat-mover-extension.zip">Install the early version</a>
   &nbsp;·&nbsp;
   <a href="https://aroushanio.github.io/chat-mover/">Website</a>
   &nbsp;·&nbsp;
@@ -52,7 +54,7 @@
 
 ## Install
 
-Chat Mover isn't on the Chrome Web Store yet. Load it directly:
+Chat Mover is coming soon to the Chrome Web Store. Until then, install the early version directly:
 
 1. **[Download the extension](https://github.com/aroushanIO/chat-mover/raw/main/docs/chat-mover-extension.zip)** and unzip it (or clone this repository).
 2. Open `chrome://extensions` and turn on **Developer mode** (top right).
