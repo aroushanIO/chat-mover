@@ -1,0 +1,43 @@
+{
+  "manifest_version": 3,
+  "name": "Claude Chat Mover",
+  "version": "1.0.0",
+  "description": "Bulk Claude transfers: move the Claude chats you choose to ChatGPT, DeepSeek, open-source AIs or Neon, each as a new chat.",
+  "action": {
+    "default_title": "Claude Chat Mover",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+    },
+    "default_popup": "popup.html"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "scripting",
+    "storage",
+    "unlimitedStorage",
+    "notifications"
+  ],
+  "host_permissions": [
+    "https://claude.ai/*",
+    "https://chatgpt.com/*",
+    "https://chat.deepseek.com/*",
+    "https://*.neon.tech/*",
+    "https://chat.qwen.ai/*",
+    "https://www.kimi.com/*",
+    "https://chat.z.ai/*",
+    "https://chat.mistral.ai/*",
+    "https://huggingface.co/*",
+    "http://localhost/*",
+    "http://127.0.0.1/*"
+  ]
+}

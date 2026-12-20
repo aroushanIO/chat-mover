@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Chat Mover</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><img src="icons/icon48.png" alt="" width="28" height="28"><span>Chat Mover</span></div>
+    <span class="pill mint" title="Your chats stay on this computer until you send them"><i class="dot"></i>Local</span>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Take your Claude work<br>to <span class="mark">your next AI.</span></h1>
+      <p class="lede">Pick the chats, pick the AI. Each becomes a new chat there.</p>
+    </section>
+
+    <section class="tiles">
+      <button class="tile act agent-go" data-target="chatgpt">
+        <span class="ico" aria-hidden="true">✦</span><b>ChatGPT</b><small>Move all</small>
+      </button>
+      <button class="tile act agent-go" data-target="deepseek">
+        <span class="ico" aria-hidden="true">◆</span><b>DeepSeek</b><small>Move all</small>
+      </button>
+      <button id="agentNeon" class="tile act">
+        <span class="ico" aria-hidden="true">▤</span><b>Neon</b><small>Save all</small>
+      </button>
+    </section>
+
+    <div id="resumeBox" class="resume" hidden>
+      <span id="resumeText"></span>
+      <button id="resumeBtn" class="primary act">Resume</button>
+      <button id="discardBtn" class="link act">Forget it</button>
+    </div>
+
+    <details id="memoryBox" class="soft">
+      <summary>＋ Add your Claude memory <span class="muted">(optional)</span></summary>
+      <p class="hint">Claude → Settings → Your Claude → Manage memory. Copy, paste here.</p>
+      <textarea id="memory" rows="4" placeholder="Paste here"></textarea>
+    </details>
+
+    <p class="safe"><i class="dot"></i>Nothing leaves your computer until you click</p>
+
+    <section class="card plan" id="planCard">
+      <div class="plan-head">
+        <h2><span class="num">◆</span>Your plan</h2>
+        <span id="planSummary" class="muted"></span>
+      </div>
+      <p class="hint">Drag a chat type onto where it should go. Tap a wire to remove it. Types with no wire stay where they are.</p>
+      <div class="row tight">
+        <button id="planSuggest" class="act">✦ Best overall</button>
+        <button id="planOpen" class="act">◆ Best open-source</button>
+        <button id="planShuffle" class="act">⚄ Surprise me</button>
+        <button id="planClear" class="link act">Clear</button>
+      </div>
+      <div id="board" class="board">
+        <svg id="wires" aria-hidden="true"></svg>
+        <div class="col" id="srcCol"></div>
+        <div class="col right" id="dstCol"></div>
+      </div>
+      <div id="suggestBox" class="suggest"></div>
+      <div id="typeList" class="typelist" hidden></div>
+      <div class="row">
+        <button id="planSort" class="act">Sort my chats</button>
+        <button id="planRun" class="primary act">Run my plan</button>
+      </div>
+    </section>
+
+    <details id="advanced" class="more">
+      <summary>More options</summary>
+
+      <section class="card">
+        <h2><span class="num">1</span>Load chats</h2>
+        <div class="row">
+          <button id="loadBtn" class="primary act">Load my chats</button>
+          <select id="orgSelect" class="act" hidden title="Claude account"></select>
+        </div>
+      </section>
+
+      <section class="card" id="step2" hidden>
+        <h2><span class="num">2</span>Pick chats</h2>
+        <div class="row">
+          <input id="search" type="search" placeholder="Search">
+          <button id="selAll" class="act">All</button>
+          <button id="selNone" class="act">None</button>
+          <span id="selCount" class="muted"></span>
+        </div>
+        <ul id="chatList"></ul>
+      </section>
+
+      <section class="card" id="step3" hidden>
+        <h2><span class="num">3</span>Send</h2>
+        <div class="targets">
+          <div class="target">
+            <h3>ChatGPT</h3>
+            <button class="primary act replicate" data-target="chatgpt">Chat by chat</button>
+            <button class="act pack" data-target="chatgpt">As one file</button>
+          </div>
+          <div class="target">
+            <h3>DeepSeek</h3>
+            <button class="primary act replicate" data-target="deepseek">Chat by chat</button>
+            <button class="act pack" data-target="deepseek">As one file</button>
+          </div>
+          <div class="target">
+            <h3>Neon</h3>
+            <input id="neonUrl" type="password" autocomplete="off" spellcheck="false" placeholder="postgresql://… connection string">
+            <label class="check"><input type="checkbox" id="neonRemember"> Remember</label>
+            <div class="row tight">
+              <button id="neonTest" class="act">Test</button>
+              <button id="neonSave" class="primary act">Save</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="section-label small">Open-source AIs</p>
+        <div id="targetsOpen" class="targets"></div>
+
+        <div class="settings">
+          <label>What matters to you
+            <input id="interests" type="text" placeholder="e.g. drones, startup, Purdue classes">
+          </label>
+          <label class="check"><input type="checkbox" id="filterImp" class="act" checked> Recommend what to move</label>
+          <p class="hint ai"><span id="aiState"></span> <button id="aiSetup" class="link" hidden>Download</button></p>
+          <label>Read chats
+            <select id="readMode" class="act">
+              <option value="auto">Fast (scrolls the page if needed)</option>
+              <option value="page">Always scroll the page</option>
+            </select>
+          </label>
+          <label>Length
+            <select id="size" class="act"></select>
+          </label>
+          <label>One file has
+            <select id="packMode" class="act">
+              <option value="full">Memory, titles, full chats</option>
+              <option value="titles">Memory and titles only</option>
+            </select>
+          </label>
+          <label class="check"><input type="checkbox" id="lean" class="act" checked> Save tokens</label>
+          <label class="check"><input type="checkbox" id="autoSend" class="act" checked> Press send for me</label>
+          <label class="check"><input type="checkbox" id="includeMemory" class="act" checked> Send memory first</label>
+          <label class="check">Wait <input id="gap" type="number" min="0" max="600" value="8" class="act"> sec between chats</label>
+        </div>
+
+        <div class="row">
+          <span class="muted">Download</span>
+          <button id="dlJson" class="act">JSON</button>
+          <button id="dlMd" class="act">Markdown</button>
+          <button id="clearCache" class="link act">Clear saved copies</button>
+        </div>
+      </section>
+    </details>
+  </main>
+
+  <section id="statusBar" class="status" hidden>
+    <div id="bar" class="bar" hidden><div id="barFill"></div></div>
+    <p id="statusText"></p>
+    <div id="runControls" class="row tight" hidden>
+      <button id="skipBtn">Skip</button>
+      <button id="stopBtn" class="danger">Stop</button>
+    </div>
+  </section>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+<!doctype html><html><body>
+<div id="thread"></div>
+<textarea id="chat-input" placeholder="Message DeepSeek"></textarea>
+<script>
+// React-like: the value only "counts" when an input event fires after the native setter.
+const ta = document.getElementById('chat-input'); let model = '';
+ta.addEventListener('input', () => { model = ta.value; });
+ta.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (!model.trim()) return;
+    const u = document.createElement('div'); u.textContent = model; document.getElementById('thread').appendChild(u);
+    ta.value = ''; model = ''; history.pushState({}, '', '/a/chat/s/xyz');
+    setTimeout(() => { const a = document.createElement('div'); a.textContent = 'Summary: you were comparing rice importers in Texas and Illinois; next you wanted quotes.'; document.getElementById('thread').appendChild(a); }, 1500);
+  }
+});
+</script></body></html>

@@ -1,0 +1,7 @@
+{
+  "name": "chat-mover-tests",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node unit.test.mjs && node neon.test.mjs" },
+  "devDependencies": { "@electric-sql/pglite": "^0.2.0" }
+}

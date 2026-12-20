@@ -1,0 +1,12 @@
+<!doctype html><html><body>
+<div id="msgs"></div>
+<form id="f"><textarea placeholder="Ask anything"></textarea><button type="submit">Send</button></form>
+<script>
+const ta = document.querySelector('textarea'), f = document.getElementById('f');
+f.addEventListener('submit', (e) => { e.preventDefault(); if (!ta.value.trim()) return;
+  const u = document.createElement('div'); u.textContent = ta.value; document.getElementById('msgs').appendChild(u);
+  const text = ta.value; ta.value = ''; history.pushState({}, '', '/generic/c/1');
+  setTimeout(() => { const a = document.createElement('div'); a.className = 'markdown';
+    a.textContent = text.includes('matter most') ? 'drones, startup' : 'Summary: we were planning your drone budget.'; document.getElementById('msgs').appendChild(a); }, 1200);
+});
+</script></body></html>

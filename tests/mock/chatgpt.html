@@ -1,0 +1,31 @@
+<!doctype html><html><body>
+<main id="thread"></main>
+<form id="f">
+  <input type="file" accept="image/*" style="display:none" id="imgOnly">
+  <input type="file" multiple style="display:none" id="files">
+  <div id="chips"></div>
+  <textarea name="prompt-textarea" style="display:none"></textarea>
+  <div id="prompt-textarea" contenteditable="true" class="ProseMirror" style="min-height:40px;border:1px solid #ccc"></div>
+  <button type="button" data-testid="send-button" id="send" disabled>Send</button>
+</form>
+<script>
+const box = document.getElementById('prompt-textarea'), send = document.getElementById('send');
+const mode = new URLSearchParams(location.search).get('mode') || 'ok';
+let uploading = false;
+const refresh = () => { send.disabled = uploading || !box.innerText.trim(); };
+box.addEventListener('input', refresh);
+document.getElementById('files').addEventListener('change', (e) => {
+  for (const f of e.target.files) { uploading = true; refresh();
+    f.text().then(t => { setTimeout(() => { const c = document.createElement('div'); c.textContent = f.name + ' (' + t.length + ' chars)'; document.getElementById('chips').appendChild(c); uploading = false; refresh(); }, 1200); }); }
+});
+send.addEventListener('click', () => {
+  const text = box.innerText; box.innerHTML = ''; refresh();
+  history.pushState({}, '', '/c/abc123');
+  const u = document.createElement('div'); u.dataset.messageAuthorRole = 'user'; u.textContent = text; document.getElementById('thread').appendChild(u);
+  if (mode === 'limit') { setTimeout(() => { const a = document.createElement('div'); a.textContent = "You've reached our limit of messages. Try again later."; document.getElementById('thread').appendChild(a); }, 800); return; }
+  const stop = document.createElement('button'); stop.dataset.testid = 'stop-button'; stop.textContent = 'Stop'; document.body.appendChild(stop);
+  const a = document.createElement('div'); a.dataset.messageAuthorRole = 'assistant'; document.getElementById('thread').appendChild(a);
+  const reply = text.includes('matter most') ? 'Drones, Purdue classes, rice export, startup ideas' : 'We left off planning the budget: $12k, next step is vendor quotes. Ready to continue.';
+  let i = 0; const t = setInterval(() => { a.textContent = reply.slice(0, i += 8); if (i >= reply.length) { clearInterval(t); stop.remove(); } }, 150);
+});
+</script></body></html>

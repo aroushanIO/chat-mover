@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chat Mover · Bulk Claude transfers</title>
+  <meta name="description" content="Move the Claude conversations you choose to ChatGPT, DeepSeek, open-source AIs or your own database, each as a new chat, in one run.">
+  <link rel="icon" href="img/icon.png">
+  <style>
+    :root {
+      --bg: #f7f3ea; --card: #fffdf8; --cream: #fdf6e3; --line: #e7dfcd; --text: #24211c; --muted: #7b7468;
+      --ink: #26221d; --ink-text: #fffdf8; --mark: #f6d978; --mint: #c4ead3; --mint-dot: #3bb273;
+      --shadow: 0 1px 0 rgba(36,33,28,.04), 0 6px 18px rgba(36,33,28,.06);
+      color-scheme: light dark;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #121722; --card: #1a2030; --cream: #1f2636; --line: #2d3547; --text: #ece8df; --muted: #9aa1b0;
+        --ink: #f3efe6; --ink-text: #141a24; --mark: #c9a83f; --mint: #234a39; --mint-dot: #5fd39a; --shadow: 0 6px 18px rgba(0,0,0,.3); }
+      .mark { color: #1b1712; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    a { color: inherit; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 0 24px; }
+    .top { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+    .top .wrap { display: flex; justify-content: space-between; align-items: center; padding-top: 12px; padding-bottom: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; text-decoration: none; }
+    .brand img { width: 28px; height: 28px; border-radius: 7px; }
+    .brand small { display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin-top: -3px; }
+    .pill { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px; border-radius: 8px; background: var(--mint); font-size: 13px; font-weight: 600; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--mint-dot); display: inline-block; }
+    .hero { text-align: center; padding: 64px 0 24px; }
+    h1 { margin: 0; font-size: clamp(40px, 7vw, 68px); line-height: 1.02; font-weight: 850; letter-spacing: -.045em; }
+    .mark { background: var(--mark); padding: 0 .14em; border-radius: 10px; }
+    .lede { font-size: 19px; color: var(--muted); max-width: 640px; margin: 18px auto 0; }
+    .cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 28px; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 12px; font-weight: 700; text-decoration: none; border: 1px solid var(--line); background: var(--card); box-shadow: var(--shadow); }
+    .btn.primary { background: var(--ink); color: var(--ink-text); border-color: var(--ink); }
+    .safe { margin-top: 16px; font-size: 14px; color: var(--muted); font-weight: 600; }
+    .shot { margin: 40px auto 0; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 20px 60px rgba(36,33,28,.14); max-width: 860px; }
+    .shot img { display: block; width: 100%; }
+    section { padding: 64px 0 8px; }
+    .eyebrow { font: 600 12px ui-monospace, "SF Mono", Menlo, monospace; color: var(--muted); letter-spacing: .04em; }
+    h2 { font-size: clamp(28px, 4vw, 38px); letter-spacing: -.03em; line-height: 1.1; margin: 6px 0 12px; font-weight: 850; }
+    .sub { color: var(--muted); max-width: 680px; margin: 0 0 26px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; box-shadow: var(--shadow); }
+    .card h3 { margin: 10px 0 4px; font-size: 18px; letter-spacing: -.01em; }
+    .card p { margin: 0; color: var(--muted); font-size: 15px; }
+    .ico { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 11px; background: var(--cream); border: 1px solid var(--line); font: 600 15px ui-monospace, Menlo, monospace; }
+    .split { display: grid; grid-template-columns: 1.3fr 1fr; gap: 28px; align-items: center; }
+    @media (max-width: 760px) { .split { grid-template-columns: 1fr; } }
+    .split img { width: 100%; border-radius: 16px; border: 1px solid var(--line); box-shadow: var(--shadow); }
+    .phone { max-width: 300px; justify-self: center; }
+    ol.steps { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+    ol.steps li { counter-increment: s; display: flex; gap: 14px; align-items: flex-start; }
+    ol.steps li::before { content: "0" counter(s); font: 600 12px ui-monospace, Menlo, monospace; padding: 5px 7px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--muted); margin-top: 2px; }
+    .dests { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { padding: 7px 14px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-weight: 600; font-size: 14px; }
+    .chip.ink { background: var(--ink); color: var(--ink-text); border-color: var(--ink); }
+    .chip.db { background: var(--mint); border-color: transparent; }
+    .paper { background: var(--cream); border: 1px solid var(--line); border-radius: 18px; padding: 24px; margin-bottom: 14px; }
+    .paper .cite { font-size: 14px; color: var(--muted); margin: 2px 0 12px; }
+    .paper h3 { margin: 4px 0 0; font-size: 21px; letter-spacing: -.02em; }
+    .finding { display: flex; gap: 14px; flex-wrap: wrap; margin: 14px 0; }
+    .stat { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; min-width: 150px; }
+    .stat b { display: block; font-size: 24px; letter-spacing: -.02em; }
+    .stat span { font-size: 13px; color: var(--muted); }
+    .used { margin: 10px 0 0; padding-left: 18px; }
+    .used li { margin: 4px 0; }
+    .note { font-size: 13px; color: var(--muted); }
+    code, pre { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+    pre { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; overflow: auto; font-size: 14px; }
+    footer { border-top: 1px solid var(--line); margin-top: 64px; padding: 28px 0 40px; color: var(--muted); font-size: 14px; }
+    footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="#"><img src="img/icon.png" alt=""><span>Chat Mover<small>Bulk Claude transfers</small></span></a>
+      <span class="pill"><i class="dot"></i>Local</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="hero">
+      <h1>Take your Claude work<br>to <span class="mark">your next AI.</span></h1>
+      <p class="lede">Move the Claude conversations you choose to ChatGPT, DeepSeek, open-source AIs or your own database. Each one becomes a new chat there, in one run.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/aroushanIO/chat-mover">Get it on GitHub</a>
+        <a class="btn" href="#research">The research behind it</a>
+      </div>
+      <p class="safe"><i class="dot"></i> Free · runs in your browser · no Chat Mover server</p>
+      <div class="shot"><img src="img/hero.png" alt="Chat Mover main page"></div>
+    </div>
+
+    <section>
+      <p class="eyebrow">WHAT IT DOES</p>
+      <h2>Several valuable chats. One move.</h2>
+      <p class="sub">Built for the moment you want your Claude projects, research threads and plans to keep going somewhere else.</p>
+      <div class="grid">
+        <div class="card"><div class="ico">⇉</div><h3>Bulk, one chat each</h3><p>Pick the conversations; each lands as its own new chat with its context. Confirm once, then it runs on its own.</p></div>
+        <div class="card"><div class="ico">◆</div><h3>Your plan, with wires</h3><p>Drag chat types to destinations: coding to ChatGPT, research to Qwen, everything archived in Neon, in one run.</p></div>
+        <div class="card"><div class="ico">✦</div><h3>Suggestions with sources</h3><p>Best overall and best open-source for each kind of chat, from current public leaderboards.</p></div>
+        <div class="card"><div class="ico">?</div><h3>Helps you choose</h3><p>Recommends chats from what matters to you, on-device. Everything left out is listed; tap to add it back.</p></div>
+        <div class="card"><div class="ico">→</div><h3>Cost up front</h3><p>Chats, tokens before → after, and what's recommended, shown before anything is sent.</p></div>
+        <div class="card"><div class="ico">●</div><h3>Stays local</h3><p>Chats are processed in your browser and sent only to the destination you pick.</p></div>
+      </div>
+    </section>
+
+    <section>
+      <p class="eyebrow">YOUR PLAN</p>
+      <div class="split">
+        <img src="img/plan-board.png" alt="Plan board with wires from chat types to destinations">
+        <div>
+          <h2>Wire it up. Or let it surprise you.</h2>
+          <p class="sub">Drag a chat type onto where it should go; tap a wire to remove it. Use <b>Best overall</b>, <b>Best open-source</b> or <b>Surprise me</b>, then <b>Sort my chats</b> to see counts and fix any chat's type before you run.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <p class="eyebrow">DESTINATIONS</p>
+      <h2>Eight AIs and a database.</h2>
+      <div class="dests">
+        <span class="chip ink">ChatGPT</span><span class="chip ink">DeepSeek</span>
+        <span class="chip">Qwen</span><span class="chip">Kimi</span><span class="chip">GLM</span><span class="chip">Le Chat</span><span class="chip">HuggingChat</span>
+        <span class="chip">Open WebUI · your computer</span><span class="chip db">Neon · Postgres</span><span class="chip">JSON / Markdown</span>
+      </div>
+    </section>
+
+    <section>
+      <p class="eyebrow">HOW IT FEELS</p>
+      <div class="split">
+        <div>
+          <h2>Click the icon. That's it.</h2>
+          <ol class="steps">
+            <li><span>Tell it what matters to you, once.</span></li>
+            <li><span>Tap a destination, or <b>Run my plan</b>.</span></li>
+            <li><span>Confirm: chats, recommended, tokens before → after. Add back anything that was left out.</span></li>
+            <li><span>Close the popup. It works in the background, paces itself, and resumes if stopped. The icon shows % done.</span></li>
+          </ol>
+        </div>
+        <img class="phone" src="img/popup.png" alt="Chat Mover popup">
+      </div>
+    </section>
+
+    <section id="research">
+      <p class="eyebrow">RESEARCH</p>
+      <h2>Built on how agents talk to each other.</h2>
+      <p class="sub">Two of my preprints shaped how Chat Mover packs and sends context.</p>
+
+      <div class="paper">
+        <p class="eyebrow">PAPER 1 · PLAN ONCE, EXECUTE IN CODE</p>
+        <h3>From Learned Signals to Reusable Workflows in Multi-Agent Systems</h3>
+        <p class="cite">Abhishek Roushan · Zenodo preprint, Dec 2026 · <a href="https://doi.org/10.5281/zenodo.25174362">doi:10.5281/zenodo.25174362</a></p>
+        <p>A0 is a protocol where agents use an agreed dictionary of operations for compact commands. A model that planned once per instruction family and handed execution to A0:</p>
+        <div class="finding">
+          <div class="stat"><b>100 vs 79</b><span>correct of 100 inputs, vs direct English</span></div>
+          <div class="stat"><b>1,613 vs 9,296</b><span>provider-reported tokens</span></div>
+        </div>
+        <p class="note">The paper notes this comparison mixes deterministic execution with plan reuse; an equal-execution comparison is still needed.</p>
+        <ul class="used">
+          <li><b>Plan once:</b> a run or a whole plan is approved once, then every chat follows the same procedure.</li>
+          <li><b>Deterministic work in code:</b> reading, sorting, trimming, budgeting and routing cost no model tokens.</li>
+          <li><b>Compact encoding:</b> chats travel in a compact <code>U:</code> / <code>A:</code> format.</li>
+        </ul>
+      </div>
+
+      <div class="paper">
+        <p class="eyebrow">PAPER 2 · NEW PARTNERS DON'T SHARE YOUR SHORTHAND</p>
+        <h3>How Agents Learn Private Languages in Signaling Games</h3>
+        <p class="cite">Abhishek Roushan · Zenodo preprint, Dec 2026 · <a href="https://doi.org/10.5281/zenodo.25174346">doi:10.5281/zenodo.25174346</a></p>
+        <p>Agents learned to give meaning to arbitrary symbols from reward feedback. In populations of 100 agents, with 40 training partners:</p>
+        <div class="finding">
+          <div class="stat"><b>82.07%</b><span>familiar instructions, new partner inside the population</span></div>
+          <div class="stat"><b>1.76%</b><span>across independently trained populations</span></div>
+        </div>
+        <ul class="used">
+          <li><b>The dictionary travels with the message:</b> every compact message carries its legend, <code>U = me, A = Claude.</code></li>
+          <li><b>Ask the new partner first:</b> Chat Mover can ask the destination AI what it already knows matters to you, and builds on that.</li>
+        </ul>
+      </div>
+      <p class="note">Study results as reported in each paper's record. Token figures inside Chat Mover are estimates (about 4 characters per token).</p>
+    </section>
+
+    <section>
+      <p class="eyebrow">INSTALL</p>
+      <h2>Two minutes, no store needed.</h2>
+      <ol class="steps">
+        <li><span>Download or clone <a href="https://github.com/aroushanIO/chat-mover">the repository</a>.</span></li>
+        <li><span>Open <code>chrome://extensions</code> and turn on <b>Developer mode</b>.</span></li>
+        <li><span>Click <b>Load unpacked</b> and select the <code>extension</code> folder.</span></li>
+        <li><span>Pin the icon. Stay signed in to claude.ai and to the AI you're moving to.</span></li>
+      </ol>
+      <p class="note" style="margin-top:18px">Each selected conversation becomes a new chat containing its context; native turns, branches, files and artifacts aren't recreated in the new app. Live sites are still being tested, especially the open-source chats.</p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>Chat Mover · by <a href="https://abhishekroushan.tech">Abhishek Roushan</a></span>
+      <span><a href="https://github.com/aroushanIO">GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

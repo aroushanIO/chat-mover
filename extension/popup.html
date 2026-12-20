@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <div class="brand"><img src="icons/icon32.png" alt="" width="22" height="22"><span>Chat Mover <small class="sub">Bulk Claude transfers</small></span></div>
+    <span class="pill"><i class="dot"></i>Local</span>
+  </header>
+
+  <h1>Take your Claude work<br>to <span class="mark">your next AI.</span></h1>
+
+  <div id="onboard" class="ask" hidden>
+    <p>What matters to you?</p>
+    <div id="chips" class="chips"></div>
+    <input id="interestText" type="text" placeholder="Anything else? e.g. drones, Purdue">
+    <div class="row">
+      <button id="saveInterests" class="primary">Save</button>
+      <button id="skipInterests" class="link">Skip</button>
+    </div>
+  </div>
+
+  <div id="ask" class="ask" hidden>
+    <p id="askText"></p>
+    <div id="leftBox" hidden>
+      <p class="leftlabel">Not recommended · tap to add</p>
+      <div id="leftChips" class="chips"></div>
+    </div>
+    <div class="row">
+      <button id="askYes" class="primary">Go</button>
+      <button id="askNo">Cancel</button>
+    </div>
+  </div>
+
+  <div id="tiles" class="tiles">
+    <button class="tile go" data-run="chatgpt"><span class="ico">✦</span><b>ChatGPT</b></button>
+    <button class="tile go" data-run="deepseek"><span class="ico">◆</span><b>DeepSeek</b></button>
+    <button class="tile go" data-run="neon"><span class="ico">▤</span><b>Neon</b></button>
+  </div>
+
+  <div class="planrow">
+    <div class="planhead"><b>Your plan</b><button id="editPlan" class="link">Edit</button></div>
+    <p id="planLine" class="muted"></p>
+    <button class="primary go wide" data-run="plan">◆ Run my plan</button>
+  </div>
+
+  <details id="moreAis" class="moreais">
+    <summary>More AIs <span class="muted">· open source</span></summary>
+    <div id="openTiles" class="chips2"></div>
+  </details>
+
+  <div id="prefs" class="prefs">
+    <label class="switch"><input type="checkbox" id="filter" checked><span></span> Recommend what to move</label>
+    <button id="editInterests" class="link" title="What matters to you"></button>
+  </div>
+  <label class="switch small"><input type="checkbox" id="askTarget" checked><span></span> Ask the new AI what matters to me</label>
+  <p id="aiNote" class="ainote" hidden></p>
+
+  <button id="resume" class="resume" hidden></button>
+
+  <div id="live" class="live" hidden>
+    <div class="bar"><div id="fill"></div></div>
+    <p id="liveText"></p>
+    <div id="controls" class="row" hidden>
+      <button id="skip">Skip</button>
+      <button id="stop" class="danger">Stop</button>
+    </div>
+  </div>
+
+  <footer>
+    <span class="safe"><i class="dot"></i>Stays on your computer</span>
+    <button id="more" class="link">More options</button>
+  </footer>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
