@@ -9,6 +9,14 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/aroushanIO/chat-mover/raw/main/docs/chat-mover-extension.zip"><b>⬇ Get the Chrome extension</b></a>
+  &nbsp;·&nbsp;
+  <a href="https://aroushanio.github.io/chat-mover/">Website</a>
+  &nbsp;·&nbsp;
+  <a href="#research-behind-the-design">Research</a>
+</p>
+
+<p align="center">
   <img src="docs/img/hero.png" width="720" alt="Chat Mover: Take your Claude work to your next AI">
 </p>
 
@@ -46,9 +54,9 @@
 
 Chat Mover isn't on the Chrome Web Store yet. Load it directly:
 
-1. Download or clone this repository.
+1. **[Download the extension](https://github.com/aroushanIO/chat-mover/raw/main/docs/chat-mover-extension.zip)** and unzip it (or clone this repository).
 2. Open `chrome://extensions` and turn on **Developer mode** (top right).
-3. Click **Load unpacked** and select the **`extension`** folder.
+3. Click **Load unpacked** and select the **`chat-mover-extension`** folder (or **`extension`** if you cloned the repo): the one with `manifest.json` inside.
 4. Pin the icon. Stay signed in to claude.ai and to the AI you're moving to.
 
 ## Use

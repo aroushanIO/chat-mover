@@ -1,3 +1,4 @@
 node_modules/
 *.zip
+!docs/chat-mover-extension.zip
 .DS_Store
